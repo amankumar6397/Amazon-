@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Special Offers</title>
+    <style>
+        :root {
+            --primary-color: #232f3e;
+            --secondary-color: #ff9900;
+            --light-color: #f5f5f5;
+            --dark-color: #131921;
+            --text-light: #333;
+            --text-dark: #f5f5f5;
+            --bg-light: #ffffff;
+            --bg-dark: #1a1a1a;
+            --card-light: #ffffff;
+            --card-dark: #2d2d2d;
+        }
+
+        .light-mode {
+            --bg-color: var(--bg-light);
+            --text-color: var(--text-light);
+            --card-bg: var(--card-light);
+        }
+
+        .dark-mode {
+            --bg-color: var(--bg-dark);
+            --text-color: var(--text-dark);
+            --card-bg: var(--card-dark);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--secondary-color);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        /* Slider Styles */
+        .slider-container {
+            width: 100%;
+            height: 300px;
+            margin: 20px 0 40px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .slider {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide a {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background-color: #f8f8f8;
+        }
+
+        .slider-controls {
+            position: absolute;
+            bottom: 15px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .slider-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .slider-dot.active {
+            background-color: white;
+        }
+
+        .slider-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background-color 0.3s;
+        }
+
+        .slider-nav:hover {
+            background-color: rgba(0,0,0,0.7);
+        }
+
+        .slider-prev {
+            left: 15px;
+        }
+
+        .slider-next {
+            right: 15px;
+        }
+
+        /* Products Grid */
+        .section-title {
+            margin: 30px 0 20px;
+            font-size: 24px;
+            color: var(--secondary-color);
+            text-align: center;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            background-color: #f8f8f8;
+            padding: 10px;
+        }
+
+        .product-info {
+            padding: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-name {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 16px;
+            flex-grow: 1;
+        }
+
+        .product-button {
+            display: block;
+            background-color: var(--secondary-color);
+            color: white;
+            text-align: center;
+            padding: 10px 15px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 4px 6px rgba(255, 153, 0, 0.3);
+        }
+
+        .product-button:hover {
+            background-color: #e68900;
+            transform: scale(1.05);
+        }
+
+        /* Grid alignment classes */
+        .align-left {
+            text-align: left;
+        }
+
+        .align-center {
+            text-align: center;
+        }
+
+        .align-right {
+            text-align: right;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 15px;
+            }
+
+            .slider-container {
+                height: 200px;
+            }
+
+            .product-image {
+                height: 150px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+
+            .product-image {
+                height: 120px;
+            }
+
+            .product-name {
+                font-size: 14px;
+            }
+
+            .product-button {
+                padding: 8px 10px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <div class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="#" class="logo">Amazon <span>Special Offers</span></a>
+                <button class="theme-toggle" id="themeToggle">
+                    <span id="themeIcon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Slider Section -->
+        <div class="slider-container">
+            <div class="slider" id="slider"></div>
+            <button class="slider-nav slider-prev" id="sliderPrev">&#10094;</button>
+            <button class="slider-nav slider-next" id="sliderNext">&#10095;</button>
+            <div class="slider-controls" id="sliderDots"></div>
+        </div>
+
+        <!-- Products Section -->
+        <h2 class="section-title">Special Offers</h2>
+        <div class="products-grid" id="productsGrid"></div>
+    </div>
+
+    <div class="footer">
+        <div class="container">
+            <p>&copy; 2023 Amazon Special Offers. All rights reserved.</p>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            // Replace with your Firebase configuration
+            apiKey: "AIzaSyAne3-_CLIrPECPDIoLGmwMA8x4TyNH--I",
+  authDomain: "fir-89e4f.firebaseapp.com",
+  databaseURL: "https://fir-89e4f-default-rtdb.firebaseio.com",
+  projectId: "fir-89e4f",
+  storageBucket: "fir-89e4f.firebasestorage.app",
+  messagingSenderId: "1081883226199",
+  appId: "1:1081883226199:web:54dfc76a622a8afada7312"
+};
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // DOM Elements
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const slider = document.getElementById('slider');
+        const sliderPrev = document.getElementById('sliderPrev');
+        const sliderNext = document.getElementById('sliderNext');
+        const sliderDots = document.getElementById('sliderDots');
+        const productsGrid = document.getElementById('productsGrid');
+
+        // Variables
+        let currentSlide = 0;
+        let slideInterval;
+        let slidersData = [];
+        let productsData = [];
+
+        // Event Listeners
+        themeToggle.addEventListener('click', toggleTheme);
+        sliderPrev.addEventListener('click', showPrevSlide);
+        sliderNext.addEventListener('click', showNextSlide);
+
+        // Check for saved theme in localStorage
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            document.body.className = savedTheme;
+            updateThemeIcon(savedTheme);
+        }
+
+        // Functions
+        function toggleTheme() {
+            if (document.body.classList.contains('light-mode')) {
+                document.body.classList.remove('light-mode');
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark-mode');
+                updateThemeIcon('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+                document.body.classList.add('light-mode');
+                localStorage.setItem('theme', 'light-mode');
+                updateThemeIcon('light-mode');
+            }
+        }
+
+        function updateThemeIcon(theme) {
+            themeIcon.textContent = theme === 'light-mode' ? '🌙' : '☀️';
+        }
+
+        function showPrevSlide() {
+            currentSlide = (currentSlide - 1 + slidersData.length) % slidersData.length;
+            updateSlider();
+        }
+
+        function showNextSlide() {
+            currentSlide = (currentSlide + 1) % slidersData.length;
+            updateSlider();
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlider();
+        }
+
+        function updateSlider() {
+            if (slidersData.length === 0) return;
+            
+            slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+            
+            // Update dots
+            const dots = sliderDots.querySelectorAll('.slider-dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+            
+            // Reset auto-slide timer
+            resetSlideInterval();
+        }
+
+        function resetSlideInterval() {
+            clearInterval(slideInterval);
+            if (slidersData.length > 1) {
+                slideInterval = setInterval(() => {
+                    showNextSlide();
+                }, 5000);
+            }
+        }
+
+        function loadSliders() {
+            database.ref('slider').on('value', (snapshot) => {
+                const sliders = snapshot.val();
+                slidersData = [];
+                slider.innerHTML = '';
+                sliderDots.innerHTML = '';
+                
+                if (sliders) {
+                    Object.keys(sliders).forEach(key => {
+                        const sliderItem = sliders[key];
+                        slidersData.push(sliderItem);
+                        
+                        // Create slide
+                        const slide = document.createElement('div');
+                        slide.className = 'slide';
+                        const link = document.createElement('a');
+                        link.href = sliderItem.url;
+                        link.target = '_blank';
+                        const img = document.createElement('img');
+                        img.src = sliderItem.image;
+                        img.alt = 'Special Offer';
+                        link.appendChild(img);
+                        slide.appendChild(link);
+                        slider.appendChild(slide);
+                        
+                        // Create dot
+                        const dot = document.createElement('div');
+                        dot.className = 'slider-dot';
+                        dot.addEventListener('click', () => goToSlide(slidersData.length - 1));
+                        sliderDots.appendChild(dot);
+                    });
+                    
+                    // Set first slide as active
+                    if (slidersData.length > 0) {
+                        currentSlide = 0;
+                        updateSlider();
+                    }
+                } else {
+                    // Show placeholder if no sliders
+                    const placeholderSlide = document.createElement('div');
+                    placeholderSlide.className = 'slide';
+                    placeholderSlide.style.display = 'flex';
+                    placeholderSlide.style.alignItems = 'center';
+                    placeholderSlide.style.justifyContent = 'center';
+                    placeholderSlide.style.backgroundColor = '#f0f0f0';
+                    placeholderSlide.innerHTML = '<p>No sliders available</p>';
+                    slider.appendChild(placeholderSlide);
+                }
+            });
+        }
+
+        function loadProducts() {
+            database.ref('products').on('value', (snapshot) => {
+                const products = snapshot.val();
+                productsData = [];
+                productsGrid.innerHTML = '';
+                
+                if (products) {
+                    let productIndex = 0;
+                    
+                    Object.keys(products).forEach(key => {
+                        const product = products[key];
+                        productsData.push(product);
+                        
+                        // Create product card
+                        const productCard = document.createElement('div');
+                        productCard.className = 'product-card';
+                        
+                        // Determine alignment based on position in grid
+                        let alignmentClass = 'align-left';
+                        if (productIndex % 3 === 1) alignmentClass = 'align-center';
+                        if (productIndex % 3 === 2) alignmentClass = 'align-right';
+                        
+                        productCard.innerHTML = `
+                            <img src="${product.image}" alt="${product.name}" class="product-image">
+                            <div class="product-info">
+                                <h3 class="product-name ${alignmentClass}">${product.name}</h3>
+                                <a href="${product.buttonUrl}" class="product-button" target="_blank">${product.buttonText}</a>
+                            </div>
+                        `;
+                        
+                        productsGrid.appendChild(productCard);
+                        productIndex++;
+                    });
+                } else {
+                    // Show placeholder if no products
+                    productsGrid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; padding: 40px;">No products available</p>';
+                }
+            });
+        }
+
+        // Initialize
+        loadSliders();
+        loadProducts();
+    </script>
+</body>
+</html>
